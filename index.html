@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Volume Gas Lab · MIS Project 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #0B3954; --blue: #1C7ED6; --teal: #0CA678; --orange: #F08C00; --red: #E03131; --violet: #7048E8; --muted: #56677A; --line: #DCE7F0; --soft: #F1F7FB; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, Arial, sans-serif; color: #12263A; background: #EAF2F8; }
+  header { background: linear-gradient(110deg, #0B3954, #1C7ED6); color: #fff; padding: 16px 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border-bottom: 5px solid #63E6BE; }
+  header h1 { margin: 0; font-size: 28px; } header span { opacity: .9; font-size: 15px; }
+  main { max-width: 1360px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
+  .card { background: #fff; border-radius: 18px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(11, 57, 84, .07); border: 1px solid var(--line); }
+  h2 { margin: 0 0 12px; font-size: 21px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  h3 { margin: 14px 0 6px; font-size: 16px; color: var(--navy); }
+  button, .filebtn { font: 700 15px Inter, Arial; border: 0; border-radius: 12px; padding: 10px 16px; cursor: pointer; background: var(--blue); color: #fff; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+  button:hover, .filebtn:hover { filter: brightness(1.07); } button:disabled { opacity: .45; cursor: default; }
+  .sec { background: #fff; color: var(--navy); border: 2px solid var(--navy); } .sm { padding: 6px 12px; font-size: 14px; }
+  .on { outline: 4px solid #63E6BE; }
+  .filebtn input { display: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
+  .col { display: grid; gap: 16px; }
+  @media (max-width: 1050px) { .grid, .start { grid-template-columns: 1fr !important; } }
+  .start { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .st { border-radius: 14px; background: var(--soft); padding: 14px; border: 2px solid transparent; }
+  .st.cur { border-color: var(--orange); background: #FFF6E8; } .st.done { border-color: #96E0C2; background: #ECFAF4; }
+  .st .n { width: 34px; height: 34px; border-radius: 10px; background: #B9CBDA; color: #fff; display: inline-grid; place-items: center; font-weight: 900; font-size: 18px; margin-right: 8px; vertical-align: middle; }
+  .st.cur .n { background: var(--orange); } .st.done .n { background: var(--teal); }
+  .st b { font-size: 17px; vertical-align: middle; } .st p { margin: 8px 0 10px; font-size: 14px; color: var(--muted); line-height: 1.4; }
+  #status { margin: 12px 2px 0; font-weight: 800; font-size: 16px; color: var(--navy); }
+  .note { font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .badge { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--soft); color: var(--muted); border: 2px solid #D3E0EA; }
+  .badge.ok { background: #E6F9F1; color: #087F5B; border-color: #96E0C2; } .badge.warn { background: #FFF4E6; color: #A35200; border-color: #FFD8A8; }
+  input[type=number], input[type=text], select { font: 700 15px Inter; padding: 6px 8px; border-radius: 9px; border: 2px solid #D3E0EA; background: #fff; }
+  input[type=number] { width: 86px; }
+  /* view */
+  .view { position: relative; background: #0D1B2A; border-radius: 16px; overflow: hidden; }
+  .view canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
+  .view .empty { position: absolute; inset: 0; display: grid; place-items: center; color: #9DB4C8; font-weight: 700; text-align: center; padding: 30px; line-height: 1.6; pointer-events: none; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .tool { background: #fff; color: var(--navy); border: 2px solid #C7D7E4; } .tool.on { background: var(--navy); color: #fff; outline: none; border-color: var(--navy); }
+  .help { background: #F1F7FB; border-left: 5px solid var(--blue); border-radius: 10px; padding: 10px 14px; margin-top: 10px; font-size: 14px; color: #23415C; line-height: 1.5; }
+  .reading { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big { border-radius: 16px; padding: 14px 16px; background: var(--soft); border: 2px solid var(--line); }
+  .big b { display: block; font-size: 38px; color: var(--navy); line-height: 1.1; } .big span { font-size: 13px; font-weight: 800; color: var(--muted); }
+  .big.hl { background: #E7F5FF; border-color: #A5D8FF; } .big.hl b { color: var(--blue); }
+  .conf { height: 12px; border-radius: 999px; background: #E1EAF1; overflow: hidden; margin-top: 8px; } .conf div { height: 100%; width: 0; transition: width .2s; }
+  canvas.plot { width: 100%; height: auto; background: #FBFDFF; border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: var(--soft); border-radius: 12px; padding: 9px 11px; } .stat b { display: block; font-size: 22px; color: var(--navy); } .stat span { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .tbl { max-height: 260px; overflow: auto; font-size: 14px; margin-top: 8px; } .tbl table { border-collapse: collapse; width: 100%; }
+  .tbl td, .tbl th { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: right; } .tbl th { position: sticky; top: 0; background: #fff; } .tbl td:first-child, .tbl th:first-child { text-align: left; }
+  .rec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  .rec label { font-size: 13px; font-weight: 800; color: var(--muted); display: grid; gap: 4px; }
+  .rec input { width: 100%; font-size: 20px; }
+  details { border-radius: 12px; background: var(--soft); padding: 10px 14px; margin-bottom: 8px; } details[open] { background: #fff; border: 2px solid var(--line); }
+  summary { cursor: pointer; font-weight: 800; color: var(--navy); font-size: 15px; } details p, details li { margin: 8px 0 2px; font-size: 14px; color: #2B4257; line-height: 1.55; }
+  .setup img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  code { font-family: 'JetBrains Mono', monospace; background: var(--soft); padding: 1px 5px; border-radius: 5px; font-size: .92em; }
+  .safety { background: #FFF9DB; border: 2px solid #FFE066; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #5C4A00; }
+</style>
+</head>
+<body>
+<header><h1>🫧 Bubble Volume Gas Lab</h1><span>Track the water boundary in an upside-down graduated cylinder · compare camera and syringe volumes · MIS Grade 11 Project 2</span></header>
+<main>
+  <section class="card">
+    <h2>▶ Start here</h2>
+    <div class="start">
+      <div class="st cur" id="s1"><span class="n">1</span><b>Choose a picture</b>
+        <p>Live camera (on a phone or iPad: <b>back</b> camera is best), a video or a photo of the cylinder – or the demo to practise.</p>
+        <div class="row"><button id="camBtn" title="Back camera (phone / iPad)">📷 Back camera</button><button id="frontBtn" class="sec sm" title="Front camera / laptop webcam">🤳 Front camera</button><label class="filebtn sec sm">🎞 Video / photo<input type="file" id="fileIn" accept="video/*,image/*"></label><button class="sec sm" id="demoBtn">🧪 Demo</button></div>
+        <select id="camSel" style="display:none;margin-top:8px;max-width:100%"></select></div>
+      <div class="st" id="s2"><span class="n">2</span><b>Calibrate the scale</b>
+        <p>Press <b>📏 Calibrate</b>, then click at least <b>two graduation lines</b> on the picture. Type each mark’s value first.</p>
+        <div class="row"><span class="note"><b>Next mark</b></span><input type="number" id="markVal" value="0" step="any"> <span class="note">mL · then +</span><input type="number" id="markStep" value="10" step="any" style="width:64px"></div></div>
+      <div class="st" id="s3"><span class="n">3</span><b>Place the box</b>
+        <p>Press <b>▭ Box</b> and drag the blue box over the <b>water boundary</b>, on a clear part of the cylinder without numbers.</p></div>
+      <div class="st" id="s4"><span class="n">4</span><b>Record</b>
+        <p>With <b>0 mL</b> of air added, press <b>Set zero</b>. Then add air in steps, type the syringe volume, and press <b>Record</b>.</p></div>
+    </div>
+    <p id="status">Step 1: choose the camera, a video or photo, or the 🧪 demo.</p>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card">
+        <h2>🎥 Cylinder view</h2>
+        <div class="view"><canvas id="view" width="640" height="480"></canvas><div class="empty" id="empty">No picture yet.<br>Choose 🎥 Camera, 🎞 Video / photo or 🧪 Demo.</div></div>
+        <div class="tools">
+          <button class="tool sm on" data-mode="roi">▭ Box</button><button class="tool sm" data-mode="cal">📏 Calibrate</button><button class="tool sm" data-mode="fix">✋ Correct boundary</button>
+          <button class="sec sm" id="autoBtn">🤖 Auto boundary</button><button class="sec sm" id="undoMark">↶ Undo mark</button><button class="sec sm" id="freeze">⏸ Freeze</button>
+          <label class="note"><input type="checkbox" id="mirror"> Mirror</label>
+          <select id="chan" title="What the edge detector compares"><option value="lum">Brightness</option><option value="sat">Colour strength (dyed water)</option><option value="blue">Blue channel</option><option value="red">Red channel</option></select>
+        </div>
+        <div class="help" id="help">▭ <b>Box mode:</b> drag inside the blue box to move it; drag a corner to resize it. Keep it narrow and away from the printed numbers.</div>
+        <div id="demoCtl" style="display:none;margin-top:10px" class="row"><button style="background:var(--teal)" id="injBtn">💨 Inject 5 mL of air</button><button class="sec sm" id="demoReset">↺ Refill cylinder</button><button class="sec sm" id="demoCal">📏 Auto-calibrate demo</button><span class="note" id="demoTxt"></span></div>
+      </section>
+      <section class="card">
+        <h2>📈 Camera vs syringe</h2>
+        <canvas class="plot" id="chart" width="1200" height="520"></canvas>
+        <canvas class="plot" id="resid" width="1200" height="330"></canvas>
+        <div class="stats" id="stats"></div>
+        <div class="row" style="margin-top:10px"><button class="sec sm" id="dlBtn">⬇ CSV</button><label class="filebtn sec sm">📂 Load CSV<input type="file" id="upCsv" accept=".csv,.txt"></label><button class="sec sm" id="sampleBtn">📊 Sample data</button><button class="sec sm" id="clrBtn">🗑 Clear</button></div>
+        <div class="tbl" id="trials"></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card">
+        <h2>🔎 Live reading</h2>
+        <div class="reading"><div class="big"><b id="vScale">—</b><span>Scale reading at the boundary (mL)</span></div><div class="big hl"><b id="vGas">—</b><span>Air added – camera (mL)</span></div></div>
+        <div class="row" style="justify-content:space-between;margin-top:10px"><span class="note"><b>Edge strength:</b> <span id="confTxt">—</span></span><span class="badge" id="method">auto</span></div>
+        <div class="conf"><div id="confBar"></div></div>
+        <canvas class="plot" id="profile" width="1200" height="360"></canvas>
+        <p class="note" style="margin:6px 0 0">The detector averages each row of the box, smooths it, and finds the row where the picture changes the most (the strongest <b>edge</b>). The reading is the median of the last 9 frames, so ripples and passing bubbles matter less.</p>
+      </section>
+      <section class="card">
+        <h2>📝 Record a reading</h2>
+        <div class="rec"><label>Syringe: total air added (mL)<input type="number" id="syr" value="0" step="any"></label><label>Run / repeat<input type="text" id="run" value="Run 1"></label></div>
+        <div class="row" style="margin-top:10px"><button class="sec" id="zeroBtn">0️⃣ Set zero (no air yet)</button><button id="recBtn" style="background:var(--teal);flex:1;justify-content:center">✔ Record</button></div>
+        <p class="note" id="zeroTxt" style="margin:8px 0 0">Zero not set: the camera value is the plain scale reading.</p>
+      </section>
+      <section class="card">
+        <h2>📏 Calibration</h2>
+        <div class="tbl" id="calTbl" style="max-height:none"></div>
+        <div class="stats" id="calStats"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card setup">
+      <h2>🧰 Set-up</h2>
+      <img src="setup.jpg" alt="Set-up: inverted graduated cylinder clamped in a water tray, tubing from a needle-free syringe into its open end, camera level with the scale">
+      <ol class="note"><li>Fill the cylinder with water, cover the open end, turn it upside down into the tray and clamp it <b>vertical</b>.</li><li>Put the tube end under the cylinder’s mouth. Connect the needle-free syringe.</li><li>Fix the camera <b>level with the scale</b>, 30–50 cm away, so the whole cylinder fits in the picture. Light it from behind with white paper.</li><li>Optional: a drop of food colouring makes the boundary easier to see (choose <b>Colour strength</b>).</li></ol>
+    </section>
+    <section class="card">
+      <h2>📖 How it works · problem finder</h2>
+      <details open><summary>Science · Math · ICT</summary>
+        <p><b>Science – gas displacement:</b> air pushed into the upside-down cylinder rises and pushes the same volume of water out. The scale at the water boundary shows the volume of trapped gas.</p>
+        <p><b>Math – calibration:</b> the page fits a straight line <i>volume = a + b × pixel row</i> through your graduation marks (least squares) and shows each mark’s <b>residual</b>. Then it compares camera and syringe volumes: <b>residual = camera − syringe</b>, mean residual (bias), RMSE, best-fit slope and R².</p>
+        <p><b>ICT – edge detection:</b> each row of the box is averaged into one brightness value; the change between rows (the gradient) is largest at the water boundary. You can always correct it by hand with ✋.</p>
+        <p><b>Why the camera and syringe differ:</b> parallax (camera not level), the curved meniscus, bubbles stuck in the tube, air left in the syringe tip, and pressure: the water above the gas squeezes it a little (Boyle’s law), about 1 % for every 10 cm of water.</p></details>
+      <details><summary>The boundary is not found</summary>
+        <p>Make the box narrow and put it where you can see the boundary clearly, away from the printed numbers and lines. Light from behind (white paper) gives a strong edge. Try <b>Colour strength</b> with dyed water. If it still jumps, use ✋ <b>Correct boundary</b> and click on the boundary.</p></details>
+      <details><summary>The volumes are wrong</summary>
+        <p>Check the calibration table: each mark’s residual should be small (under 0.5 mL). Click on the <b>middle</b> of each graduation line, at eye level. Use marks near the top and bottom of the range. Keep the camera still: if it moves, calibrate again.</p></details>
+      <details><summary>The camera does not start</summary>
+        <p>Allow the camera (🔒 icon in the address bar), close other apps that use it, and open the page from its https link (GitHub Pages). You can also record a video on a phone and open it with 🎞 Video / photo.</p></details>
+      <div class="safety">⚠️ Use a <b>needle-free</b> syringe only. Wipe up spilled water at once and keep it away from the laptop. The camera picture stays on this computer – nothing is uploaded.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const status = (t) => $('status').innerHTML = t;
+const mean = (a) => a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN;
+const sd = (a) => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+const fmt = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? '—' : (+v).toFixed(d);
+// ---------- charts ----------
+// series: [{ pts: [[x, y], ...] (y may be null = gap), color, line, dots, width, dash }]
+function drawChart(c, o) {
+  const g = c.getContext('2d'), W = c.width, H = c.height, L = 78, Bm = 52, T = 46, Rm = 18;
+  g.clearRect(0, 0, W, H); g.font = 'bold 20px Inter, Arial'; g.fillStyle = '#55657A';
+  const all = o.series.flatMap((s) => s.pts.filter((p) => p[1] !== null && isFinite(p[1])));
+  (o.hlines || []).forEach((h) => all.push([NaN, h.y]));
+  if (!all.length) { g.fillText('No data yet', W / 2 - 60, H / 2); return; }
+  let xmin = o.xmin ?? Math.min(...all.map((p) => p[0]).filter(isFinite)), xmax = o.xmax ?? Math.max(...all.map((p) => p[0]).filter(isFinite));
+  let ymin = o.ymin ?? Math.min(...all.map((p) => p[1])), ymax = o.ymax ?? Math.max(...all.map((p) => p[1]));
+  if (o.zeroY !== false) { ymin = Math.min(0, ymin); ymax = Math.max(0, ymax); }
+  if (xmax === xmin) xmax = xmin + 1; if (ymax === ymin) ymax = ymin + 1;
+  const pad = (ymax - ymin) * 0.08; if (o.ymax === undefined) ymax += pad; if (o.ymin === undefined && ymin < 0) ymin -= pad;
+  const X = (x) => L + (x - xmin) / (xmax - xmin) * (W - L - Rm), Y = (y) => H - Bm - (y - ymin) / (ymax - ymin) * (H - Bm - T);
+  g.strokeStyle = '#DCE3EC'; g.lineWidth = 1;
+  for (let k = 0; k <= 5; k++) {
+    const v = ymin + (ymax - ymin) * k / 5; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - Rm, Y(v)); g.stroke();
+    g.fillText(Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(Math.abs(ymax - ymin) < 5 ? 2 : 1), 6, Y(v) + 7);
+    const x = xmin + (xmax - xmin) * k / 5; g.fillText(Math.abs(xmax - xmin) < 5 ? x.toFixed(2) : x.toFixed(1), X(x) - 20, H - Bm + 28);
+  }
+  if (ymin < 0) { g.strokeStyle = '#9AA8BA'; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - Rm, Y(0)); g.stroke(); }
+  g.fillText(o.xlab || '', W - 16 - g.measureText(o.xlab || '').width, H - 4);
+  g.fillText(o.ylab || '', 6, 24);
+  (o.hlines || []).forEach((h) => { g.strokeStyle = h.color || '#E5484D'; g.setLineDash([10, 8]); g.lineWidth = 2; g.beginPath(); g.moveTo(L, Y(h.y)); g.lineTo(W - Rm, Y(h.y)); g.stroke(); g.setLineDash([]); if (h.label) { g.fillStyle = h.color || '#E5484D'; g.fillText(h.label, h.left ? L + 8 : W - Rm - g.measureText(h.label).width - 4, Y(h.y) - 8); } });
+  (o.vlines || []).forEach((v) => { g.strokeStyle = v.color || '#2BB673'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(v.x), T); g.lineTo(X(v.x), H - Bm); g.stroke(); if (v.label) { g.fillStyle = v.color || '#2BB673'; g.fillText(v.label, X(v.x) + 6, T + 22); } });
+  o.series.forEach((s) => {
+    g.strokeStyle = s.color; g.fillStyle = s.color; g.lineWidth = s.width || 3; g.setLineDash(s.dash || []);
+    if (s.line) { g.beginPath(); let pen = false; s.pts.forEach(([x, y]) => { if (y === null || !isFinite(y)) { pen = false; return; } pen ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); pen = true; }); g.stroke(); }
+    g.setLineDash([]);
+    if (s.dots) s.pts.forEach(([x, y]) => { if (y === null || !isFinite(y)) return; g.beginPath(); g.arc(X(x), Y(y), s.r || 4, 0, 7); g.fill(); });
+  });
+  if (o.legend) { let lx = Math.max(L + 10, 20 + g.measureText(o.ylab || '').width + 30); o.legend.forEach(([txt, col]) => { g.fillStyle = col; g.fillRect(lx, 8, 16, 16); g.fillStyle = '#334155'; g.fillText(txt, lx + 22, 23); lx += 34 + g.measureText(txt).width; }); }
+}
+function table(el, head, rows) { $(el).innerHTML = `<table><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`; }
+function downloadCSV(name, head, rows) {
+  const csv = [head.join(','), ...rows.map((r) => r.map((v) => (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) ? '' : (typeof v === 'string' && v.includes(',') ? `"${v}"` : v)).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = name; a.click();
+}
+// ===== Web Serial: USB link between this page and the Arduino (Chrome / Edge only) =====
+const SER = { port: null, reader: null, writer: null, on: false, onLine: null, lastRx: 0, buf: '' };
+function serState(txt, ok) { const e = $('serState'); if (e) { e.textContent = txt; e.className = 'badge ' + (ok ? 'ok' : ''); } }
+async function serialConnect(onLine, baud = 115200, usePort = null) {
+  if (!('serial' in navigator)) { status('⚠️ Web Serial is not available. Open the page in Chrome or Edge on a laptop (over https or GitHub Pages). You can still use the sample data or manual mode.'); return false; }
+  try {
+    await serialDisconnect();
+    SER.port = usePort || await navigator.serial.requestPort();
+    await SER.port.open({ baudRate: baud });
+    SER.writer = SER.port.writable.getWriter(); SER.on = true; SER.onLine = onLine; SER.buf = '';
+    serState('● Arduino connected', true);
+    readLoop();
+    return true;
+  } catch (e) {
+    const m = { NotFoundError: 'No port was chosen.', InvalidStateError: 'The port is already open in another tab or in the Arduino Serial Monitor. Close it and try again.', NetworkError: 'The port could not be opened. Close the Arduino Serial Monitor and try again.' };
+    status('⚠️ ' + (m[e.name] || ('Serial error: ' + e.message))); serState('○ not connected'); return false;
+  }
+}
+async function readLoop() {
+  const dec = new TextDecoder();
+  while (SER.on && SER.port && SER.port.readable) {
+    SER.reader = SER.port.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await SER.reader.read(); if (done) break;
+        SER.buf += dec.decode(value, { stream: true }); SER.lastRx = performance.now();
+        let k; while ((k = SER.buf.indexOf('\n')) >= 0) { const line = SER.buf.slice(0, k).trim(); SER.buf = SER.buf.slice(k + 1); if (line && SER.onLine) { try { SER.onLine(line, performance.now() / 1000); } catch (err) { console.error(err); } } }
+      }
+    } catch (e) { if (SER.on) { status('⚠️ The Arduino was disconnected (USB cable unplugged?). Reconnect and press Connect again.'); serState('○ disconnected'); SER.on = false; } }
+    finally { try { SER.reader.releaseLock(); } catch (e) {} }
+  }
+}
+async function serialSend(txt) {
+  if (!SER.on || !SER.writer) return false;
+  try { await SER.writer.write(new TextEncoder().encode(txt)); return true; } catch (e) { status('⚠️ Could not send to the Arduino: ' + e.message); return false; }
+}
+async function serialDisconnect() {
+  SER.on = false;
+  try { if (SER.reader) await SER.reader.cancel(); } catch (e) {}
+  try { if (SER.writer) SER.writer.releaseLock(); } catch (e) {}
+  try { if (SER.port) await SER.port.close(); } catch (e) {}
+  SER.port = SER.reader = SER.writer = null; serState('○ not connected');
+}
+// read a CSV file chosen by the user -> array of rows (numbers where possible)
+function readCSVFile(file, cb) { const r = new FileReader(); r.onload = () => cb(parseCSV(r.result)); r.readAsText(file); }
+function parseCSV(txt) {
+  return txt.replace(/^﻿/, '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.split(/[,;\t]/).map((v) => { const n = Number(v.trim()); return v.trim() !== '' && isFinite(n) ? n : v.trim(); }));
+}
+function fetchText(file) { return fetch(file).then((r) => { if (!r.ok) throw new Error(file); return r.text(); }); }
+
+
+
+const view = $('view'), vg = view.getContext('2d', { willReadFrequently: true });
+let src = null, srcKind = '', stream = null, frozen = false, mode = 'roi';
+let roi = { x: 330, y: 50, w: 50, h: 380 }, marks = [], manualY = null, hist = [], last = null, zero = null, trials = [];
+let demo = null;
+const W = view.width, H = view.height;
+
+// ================= picture sources =================
+function useSource(el, kind) { src = el; srcKind = kind; $('empty').style.display = 'none'; frozen = false; $('freeze').textContent = '⏸ Freeze'; setStep(marks.length >= 2 ? 3 : 2); }
+let facing = 'environment';
+async function startCam(deviceId, face) {
+  if (face) facing = face;
+  if (!navigator.mediaDevices?.getUserMedia) return status('⚠️ This browser cannot use a camera here. Open the https link in Chrome or Edge, or open a video.');
+  stopSources();
+  const size = { width: { ideal: 1280 }, height: { ideal: 960 } };
+  try {
+    if (deviceId) stream = await navigator.mediaDevices.getUserMedia({ video: { ...size, deviceId: { exact: deviceId } }, audio: false });
+    else { try { stream = await navigator.mediaDevices.getUserMedia({ video: { ...size, facingMode: { exact: facing } }, audio: false }); }   // phones and iPads
+           catch (e1) { if (e1.name === 'NotAllowedError') throw e1; stream = await navigator.mediaDevices.getUserMedia({ video: { ...size, facingMode: facing }, audio: false }); } }   // laptops have one camera
+  } catch (e) { return status('⚠️ ' + ({ NotAllowedError: 'Camera permission was refused: click the 🔒 icon in the address bar and allow the camera.', NotFoundError: 'No camera was found.', NotReadableError: 'The camera is busy in another app.' }[e.name] || e.message)); }
+  const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.srcObject = stream; await v.play();
+  const set = stream.getVideoTracks()[0].getSettings(), isFront = set.facingMode ? set.facingMode === 'user' : facing === 'user';
+  $('camBtn').classList.toggle('on', !isFront); $('frontBtn').classList.toggle('on', isFront);
+  useSource(v, 'camera'); status(`${isFront ? '🤳 Front' : '📷 Back'} camera on. Step 2: press 📏 Calibrate and click two graduation lines.` + (facing === 'environment' && set.facingMode === 'user' ? ' (This device has no back camera, so the front one is used.)' : ''));
+  try { const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput'); if (cams.length > 1) { const s = $('camSel'); s.style.display = ''; const cur = stream.getVideoTracks()[0].getSettings().deviceId; s.innerHTML = cams.map((c, i) => `<option value="${c.deviceId}" ${c.deviceId === cur ? 'selected' : ''}>${c.label || 'Camera ' + (i + 1)}</option>`).join(''); } } catch (e) {}
+}
+function stopSources() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; demo = null; $('demoCtl').style.display = 'none'; }
+$('camBtn').onclick = () => startCam(null, 'environment'); $('frontBtn').onclick = () => startCam(null, 'user'); $('camSel').onchange = () => startCam($('camSel').value);
+$('fileIn').onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; stopSources(); const url = URL.createObjectURL(f);
+  if (f.type.startsWith('image/')) { const im = new Image(); im.onload = () => { useSource(im, 'photo'); status('🖼 Photo opened. Step 2: calibrate, then place the box.'); }; im.src = url; }
+  else { const v = document.createElement('video'); v.src = url; v.loop = true; v.muted = true; v.playsInline = true; v.play().then(() => { useSource(v, 'video'); status('🎞 Video playing. Use ⏸ Freeze to stop on a frame. Step 2: calibrate.'); }).catch((e) => status('⚠️ This video cannot be played: ' + e.message)); } };
+$('freeze').onclick = () => { frozen = !frozen; $('freeze').textContent = frozen ? '▶ Live' : '⏸ Freeze'; if (src && src.pause) frozen ? src.pause() : src.play(); };
+
+// ================= demo cylinder (a drawn picture that behaves like the real one) =================
+const DEMO = { top: 70, pxPerMl: 3.3, x0: 250, x1: 380 };
+function demoStart() {
+  stopSources(); const c = document.createElement('canvas'); c.width = W; c.height = H;
+  demo = { c, gas: 2.0 + Math.random() * 0.6, shown: 2.4, bubbles: [], t: 0, syringe: 0 }; demo.shown = demo.gas;
+  useSource(c, 'demo'); $('demoCtl').style.display = 'flex'; roi = { x: 330, y: 50, w: 44, h: 390 };
+  status('🧪 Demo: a drawn cylinder that behaves like the real one (it starts with a small trapped bubble). Press 📏 Auto-calibrate demo, then Set zero, then inject air.');
+}
+function demoDraw() {
+  const d = demo, g = d.c.getContext('2d'); d.t += 1 / 30; d.shown += (d.gas - d.shown) * 0.06;
+  g.fillStyle = '#e9eef2'; g.fillRect(0, 0, W, H); g.fillStyle = '#f7f9fb'; g.fillRect(200, 0, 240, H);
+  g.fillStyle = '#9fc6e6'; g.fillRect(60, 430, 520, 50); g.fillStyle = '#7fb2db'; g.fillRect(60, 425, 520, 6);           // tray
+  const by = DEMO.top + d.shown * DEMO.pxPerMl + Math.sin(d.t * 5) * 1.2;                                                  // boundary row
+  g.fillStyle = '#dfe8ef'; g.fillRect(DEMO.x0, 30, DEMO.x1 - DEMO.x0, by - 30);                                            // gas (light)
+  g.fillStyle = '#5d9fd3'; g.fillRect(DEMO.x0, by, DEMO.x1 - DEMO.x0, 440 - by);                                           // water (blue)
+  g.strokeStyle = '#3d7fb6'; g.lineWidth = 2; g.beginPath(); g.moveTo(DEMO.x0, by - 4); g.quadraticCurveTo((DEMO.x0 + DEMO.x1) / 2, by + 3, DEMO.x1, by - 4); g.stroke();   // meniscus
+  g.strokeStyle = '#5b6b78'; g.lineWidth = 4; g.strokeRect(DEMO.x0, 30, DEMO.x1 - DEMO.x0, 410); g.fillStyle = '#5b6b78'; g.fillRect(DEMO.x0 - 8, 24, DEMO.x1 - DEMO.x0 + 16, 10);
+  g.fillStyle = '#26323c'; g.font = 'bold 12px Arial';
+  for (let v = 0; v <= 100; v += 2) { const y = DEMO.top + v * DEMO.pxPerMl, L = v % 10 === 0 ? 26 : v % 5 === 0 ? 18 : 11; g.fillRect(DEMO.x0 + 4, y - 0.75, L, 1.5); if (v % 10 === 0) g.fillText(v, DEMO.x0 + 34, y + 4); }
+  d.bubbles = d.bubbles.filter((b) => b.y > by + 4); d.bubbles.forEach((b) => { b.y -= b.v; b.x += Math.sin(b.y / 9) * .8; g.fillStyle = '#ffffffcc'; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); });
+  g.strokeStyle = '#555'; g.lineWidth = 5; g.beginPath(); g.moveTo(120, 470); g.quadraticCurveTo(250, 470, 300, 445); g.stroke();   // tube
+  const n = g.getImageData(0, 0, W, H), p = n.data; for (let i = 0; i < p.length; i += 4) { const r = (Math.random() - .5) * 14; p[i] += r; p[i + 1] += r; p[i + 2] += r; } g.putImageData(n, 0, 0);   // camera noise
+}
+$('demoBtn').onclick = demoStart;
+$('injBtn').onclick = () => { if (!demo) return; const real = 5 + (Math.random() - .5) * 0.5 - 0.1; demo.gas += real; demo.syringe += 5; $('syr').value = demo.syringe; for (let k = 0; k < 14; k++) demo.bubbles.push({ x: 300 + Math.random() * 40, y: 440 + Math.random() * 20, r: 3 + Math.random() * 6, v: 2 + Math.random() * 3 });
+  $('demoTxt').textContent = `syringe total: ${demo.syringe} mL`; status('💨 5 mL injected. Wait for the boundary to settle, then press ✔ Record.'); };
+$('demoReset').onclick = () => { if (!demo) return; demo.gas = 2 + Math.random() * .6; demo.syringe = 0; $('syr').value = 0; $('demoTxt').textContent = ''; zero = null; showZero(); };
+$('demoCal').onclick = () => { if (!demo) return; marks = [0, 50, 100].map((v) => ({ x: DEMO.x0 + 14, y: DEMO.top + v * DEMO.pxPerMl, v })); calUpdate(); status('📏 Demo calibrated with the 0, 50 and 100 mL lines. Now press 0️⃣ Set zero, then inject air.'); };
+
+// ================= mouse: box, calibration marks, manual boundary =================
+const HELP = { roi: '▭ <b>Box mode:</b> drag inside the blue box to move it; drag a corner to resize it. Keep it narrow and away from the printed numbers.',
+  cal: '📏 <b>Calibrate mode:</b> type the value in <b>Next mark</b> (step 2), then click exactly on that graduation line. The value goes up by the step each time. Use at least 2 marks, far apart (3 or more is better).',
+  fix: '✋ <b>Correct mode:</b> click or drag on the real water boundary inside the box. Press 🤖 Auto boundary to let the computer find it again.' };
+document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b)); $('help').innerHTML = HELP[mode]; });
+const pos = (e) => { const r = view.getBoundingClientRect(); let x = (e.clientX - r.left) * W / r.width; if ($('mirror').checked) x = W - x; return { x, y: (e.clientY - r.top) * H / r.height }; };
+let drag = null;
+view.addEventListener('pointerdown', (e) => {
+  if (!src) return; const p = pos(e); view.setPointerCapture(e.pointerId);
+  if (mode === 'cal') { const v = +$('markVal').value; if (!isFinite(v)) return status('Type the value of the mark first.'); marks.push({ x: p.x, y: p.y, v }); $('markVal').value = +(v + (+$('markStep').value || 0)).toFixed(4); calUpdate(); return; }
+  if (mode === 'fix') { manualY = Math.max(roi.y, Math.min(roi.y + roi.h, p.y)); drag = { kind: 'fix' }; return; }
+  const near = (a, b) => Math.abs(a - b) < 16, corner = near(p.x, roi.x + roi.w) && near(p.y, roi.y + roi.h) ? 'br' : near(p.x, roi.x) && near(p.y, roi.y) ? 'tl' : null;
+  if (corner) drag = { kind: corner, p, r: { ...roi } }; else if (p.x > roi.x && p.x < roi.x + roi.w && p.y > roi.y && p.y < roi.y + roi.h) drag = { kind: 'move', p, r: { ...roi } }; else { roi = { x: p.x - 20, y: p.y - 60, w: 40, h: 120 }; drag = { kind: 'br', p: { x: p.x + 20, y: p.y + 60 }, r: { ...roi } }; }
+});
+view.addEventListener('pointermove', (e) => { if (!drag) return; const p = pos(e);
+  if (drag.kind === 'fix') { manualY = Math.max(roi.y, Math.min(roi.y + roi.h, p.y)); return; }
+  const dx = p.x - drag.p.x, dy = p.y - drag.p.y, r = drag.r;
+  if (drag.kind === 'move') roi = { ...r, x: r.x + dx, y: r.y + dy };
+  if (drag.kind === 'br') roi = { ...r, w: Math.max(14, r.w + dx), h: Math.max(30, r.h + dy) };
+  if (drag.kind === 'tl') roi = { x: r.x + dx, y: r.y + dy, w: Math.max(14, r.w - dx), h: Math.max(30, r.h - dy) };
+  roi.x = Math.max(0, Math.min(W - roi.w, roi.x)); roi.y = Math.max(0, Math.min(H - roi.h, roi.y)); hist = []; });
+view.addEventListener('pointerup', () => { if (drag && drag.kind !== 'fix') setStep(4); drag = null; });
+$('autoBtn').onclick = () => { manualY = null; hist = []; status('🤖 Automatic boundary detection is on.'); };
+$('undoMark').onclick = () => { const m = marks.pop(); if (m) $('markVal').value = m.v; calUpdate(); };
+$('mirror').onchange = () => view.style.transform = $('mirror').checked ? 'scaleX(-1)' : '';
+$('chan').onchange = () => { hist = []; };
+
+// ================= calibration: least-squares line volume = a + b·row =================
+let cal = null;
+function fitLine(pts) { const n = pts.length; if (n < 2) return null; const mx = mean(pts.map((p) => p[0])), my = mean(pts.map((p) => p[1])); let sxy = 0, sxx = 0, syy = 0; pts.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2; }); if (!sxx) return null; const b = sxy / sxx, a = my - b * mx; return { a, b, r2: syy ? sxy * sxy / (sxx * syy) : 1 }; }
+function calUpdate() {
+  cal = fitLine(marks.map((m) => [m.y, m.v]));
+  table('calTbl', ['Mark (mL)', 'Pixel row', 'Line gives (mL)', 'Residual (mL)'], marks.map((m) => [fmt(m.v, 2), fmt(m.y, 1), cal ? fmt(cal.a + cal.b * m.y, 2) : '—', cal ? fmt(cal.a + cal.b * m.y - m.v, 2) : '—']));
+  if (!marks.length) $('calTbl').innerHTML = '<p class="note">No marks yet: press 📏 Calibrate and click graduation lines.</p>';
+  const rs = cal ? marks.map((m) => cal.a + cal.b * m.y - m.v) : [];
+  $('calStats').innerHTML = cal ? [['mL per pixel', cal.b, 4], ['pixels per mL', 1 / cal.b, 2], ['R²', cal.r2, 5], ['Largest residual (mL)', Math.max(...rs.map(Math.abs)), 2]].map(([l, v, d]) => `<div class="stat"><b>${fmt(v, d)}</b><span>${l}</span></div>`).join('') : '';
+  if (cal) { setStep(src ? 3 : 2); if (marks.length === 2) status('📏 Calibrated with 2 marks. A 3rd mark lets you check the line (look at the residuals). Step 3: place the box over the boundary.'); }
+}
+const toVol = (y) => cal ? cal.a + cal.b * y : null;
+
+// ================= edge detection in the box =================
+function rowProfile() {
+  const x = Math.round(roi.x), y = Math.round(roi.y), w = Math.round(roi.w), h = Math.round(roi.h); if (w < 4 || h < 10) return null;
+  const d = vg.getImageData(x, y, w, h).data, ch = $('chan').value, prof = new Float32Array(h);
+  for (let r = 0; r < h; r++) { let s = 0; for (let c = 0; c < w; c++) { const i = (r * w + c) * 4, R = d[i], G = d[i + 1], B = d[i + 2];
+      s += ch === 'lum' ? 0.299 * R + 0.587 * G + 0.114 * B : ch === 'blue' ? B : ch === 'red' ? R : (Math.max(R, G, B) - Math.min(R, G, B)); } prof[r] = s / w; }
+  const sm = new Float32Array(h); for (let r = 0; r < h; r++) { let s = 0, n = 0; for (let k = -3; k <= 3; k++) { const j = r + k; if (j >= 0 && j < h) { s += prof[j]; n++; } } sm[r] = s / n; }
+  const gr = new Float32Array(h), K = 4; let best = -1, bi = -1; const abs = [];
+  for (let r = K; r < h - K; r++) { gr[r] = sm[r + K] - sm[r - K]; const a = Math.abs(gr[r]); abs.push(a); if (r > 6 && r < h - 6 && a > best) { best = a; bi = r; } }
+  abs.sort((p, q) => p - q); const med = abs[Math.floor(abs.length / 2)] || 1;
+  return { y0: y, prof: sm, gr, row: bi >= 0 ? y + bi : null, strength: best / (med + 0.5) };
+}
+function analyse() {
+  const P = rowProfile(); if (!P) return;
+  if (P.row !== null) { hist.push(P.row); if (hist.length > 9) hist.shift(); }
+  const s = [...hist].sort((a, b) => a - b), autoY = s.length ? s[Math.floor(s.length / 2)] : null;
+  const y = manualY !== null ? manualY : autoY; last = { y, P, method: manualY !== null ? 'manual' : 'auto' };
+  const v = toVol(y), gas = v === null ? null : zero !== null ? v - zero : v;
+  $('vScale').textContent = fmt(v, 1); $('vGas').textContent = fmt(gas, 1);
+  const st = Math.min(1, P.strength / 12); $('confBar').style.width = st * 100 + '%'; $('confBar').style.background = st > .5 ? 'var(--teal)' : st > .25 ? 'var(--orange)' : 'var(--red)';
+  $('confTxt').textContent = manualY !== null ? 'manual boundary' : st > .5 ? 'strong – good' : st > .25 ? 'medium – check it' : 'weak – move the box or correct by hand';
+  $('method').textContent = last.method; $('method').className = 'badge ' + (last.method === 'manual' ? 'warn' : 'ok');
+  drawChart($('profile'), { xlab: 'pixel row in the box', ylab: 'brightness', legend: [['row average', '#1C7ED6'], ['change (edge)', '#F08C00']], zeroY: true,
+    series: [{ pts: [...P.prof].map((v2, i) => [P.y0 + i, v2]), color: '#1C7ED6', line: true }, { pts: [...P.gr].map((v2, i) => [P.y0 + i, Math.abs(v2)]), color: '#F08C00', line: true, width: 2 }],
+    vlines: y !== null ? [{ x: y, color: last.method === 'manual' ? '#E03131' : '#0CA678', label: 'boundary' }] : [] });
+}
+
+// ================= drawing loop =================
+let fr = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  if (!src) return;
+  if (demo && !frozen) demoDraw();
+  if (!frozen || !view.dataset.drawn) { const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height; if (sw && sh) {
+      const s = Math.max(W / sw, H / sh), dw = sw * s, dh = sh * s; vg.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh); view.dataset.drawn = 1; vg.__snap = vg.getImageData(0, 0, W, H); } }
+  else if (vg.__snap) vg.putImageData(vg.__snap, 0, 0);
+  if (++fr % 2 === 0) analyse();
+  // overlays
+  vg.lineWidth = 3; vg.strokeStyle = '#339AF0'; vg.setLineDash([8, 6]); vg.strokeRect(roi.x, roi.y, roi.w, roi.h); vg.setLineDash([]);
+  vg.fillStyle = '#339AF0'; [[roi.x, roi.y], [roi.x + roi.w, roi.y + roi.h]].forEach(([x, y]) => { vg.fillRect(x - 6, y - 6, 12, 12); });
+  marks.forEach((m) => { vg.strokeStyle = '#F08C00'; vg.lineWidth = 2; vg.beginPath(); vg.moveTo(m.x - 18, m.y); vg.lineTo(m.x + 18, m.y); vg.stroke(); vg.fillStyle = '#F08C00'; vg.font = 'bold 14px Inter, Arial'; const t = m.v + ' mL', tw = vg.measureText(t).width; vg.fillStyle = 'rgba(255,255,255,.85)'; vg.fillRect(m.x - 26 - tw, m.y - 10, tw + 6, 19); vg.fillStyle = '#D9480F'; vg.fillText(t, m.x - 23 - tw, m.y + 5); });
+  if (last && last.y !== null) { vg.strokeStyle = last.method === 'manual' ? '#E03131' : '#20C997'; vg.lineWidth = 3; vg.beginPath(); vg.moveTo(roi.x - 30, last.y); vg.lineTo(roi.x + roi.w + 30, last.y); vg.stroke();
+    const v = toVol(last.y); if (v !== null) { vg.fillStyle = 'rgba(11,57,84,.85)'; vg.fillRect(roi.x + roi.w + 34, last.y - 14, 96, 28); vg.fillStyle = '#fff'; vg.font = 'bold 16px Inter, Arial'; vg.fillText(v.toFixed(1) + ' mL', roi.x + roi.w + 40, last.y + 6); } }
+}
+requestAnimationFrame(loop);
+
+// ================= recording and results =================
+function showZero() { $('zeroTxt').textContent = zero === null ? 'Zero not set: the camera value is the plain scale reading.' : `Zero = ${zero.toFixed(2)} mL on the scale (the air already in the cylinder). Camera value = reading − zero.`; }
+$('zeroBtn').onclick = () => { if (!cal) return status('⚠️ Calibrate first (step 2).'); if (!last || last.y === null) return status('⚠️ No boundary found yet: place the box over the water boundary.'); zero = toVol(last.y); $('syr').value = 0; showZero(); status(`0️⃣ Zero set at ${zero.toFixed(2)} mL. Now add air with the syringe, type the total, and press ✔ Record.`); };
+$('recBtn').onclick = () => {
+  if (!cal) return status('⚠️ Calibrate first: press 📏 Calibrate and click at least two graduation lines.');
+  if (!last || last.y === null) return status('⚠️ No boundary yet: place the box over the water boundary.');
+  const syr = +$('syr').value, v = toVol(last.y), cam = zero !== null ? v - zero : v;
+  trials.push({ n: trials.length + 1, run: ($('run').value || 'Run 1').trim(), syr, scale: +v.toFixed(2), cam: +cam.toFixed(2), res: +(cam - syr).toFixed(2), method: last.method, strength: +last.P.strength.toFixed(1), src: srcKind });
+  update(); setStep(5); status(`✔ Recorded: syringe ${syr} mL, camera ${cam.toFixed(2)} mL (residual ${(cam - syr).toFixed(2)} mL). Add more air and record again.`);
+};
+function update() {
+  const T = trials, runs = [...new Set(T.map((t) => t.run))], COLS = ['#1C7ED6', '#F08C00', '#0CA678', '#7048E8', '#E03131'];
+  const fit = fitLine(T.map((t) => [t.syr, t.cam])), maxV = Math.max(10, ...T.map((t) => Math.max(t.syr, t.cam)));
+  drawChart($('chart'), { xlab: 'syringe volume (mL)', ylab: 'camera volume (mL)', xmin: 0, legend: [...runs.map((r, i) => [r, COLS[i % 5]]), ['perfect (y = x)', '#868E96'], ...(fit ? [['best fit', '#E03131']] : [])],
+    series: [{ pts: [[0, 0], [maxV, maxV]], color: '#868E96', line: true, dash: [10, 8], width: 2 }, ...(fit ? [{ pts: [[0, fit.a], [maxV, fit.a + fit.b * maxV]], color: '#E03131', line: true, width: 2 }] : []),
+      ...runs.map((r, i) => ({ pts: T.filter((t) => t.run === r).map((t) => [t.syr, t.cam]), color: COLS[i % 5], dots: true, r: 7 }))] });
+  drawChart($('resid'), { xlab: 'syringe volume (mL)', ylab: 'residual = camera − syringe (mL)', xmin: 0, series: runs.map((r, i) => ({ pts: T.filter((t) => t.run === r).map((t) => [t.syr, t.res]), color: COLS[i % 5], dots: true, r: 7 })), hlines: T.length ? [{ y: mean(T.map((t) => t.res)), color: '#E03131', label: 'mean residual', left: true }] : [] });
+  const R = T.map((t) => t.res), rmse = R.length ? Math.sqrt(mean(R.map((r) => r * r))) : NaN;
+  $('stats').innerHTML = [['Readings', T.length, 0], ['Mean residual (bias, mL)', mean(R), 2], ['RMSE (mL)', rmse, 2], ['SD of residuals (mL)', sd(R), 2], ['Largest |residual| (mL)', R.length ? Math.max(...R.map(Math.abs)) : NaN, 2], ['Best-fit slope', fit ? fit.b : NaN, 3], ['Intercept (mL)', fit ? fit.a : NaN, 2], ['R²', fit ? fit.r2 : NaN, 4]]
+    .map(([l, v, d]) => `<div class="stat"><b>${fmt(v, d)}</b><span>${l}</span></div>`).join('');
+  table('trials', ['#', 'Run', 'Syringe (mL)', 'Camera (mL)', 'Residual (mL)', '% error', 'Boundary'], T.slice().reverse().map((t) => [t.n, t.run, fmt(t.syr, 1), fmt(t.cam, 2), fmt(t.res, 2), t.syr ? fmt(100 * t.res / t.syr, 1) + ' %' : '—', t.method]));
+}
+const HEAD = ['trial', 'run', 'syringe_ml', 'scale_reading_ml', 'camera_ml', 'residual_ml', 'boundary_method', 'edge_strength', 'source'];
+$('dlBtn').onclick = () => downloadCSV('bubble_volume_readings.csv', HEAD, trials.map((t) => [t.n, t.run, t.syr, t.scale, t.cam, t.res, t.method, t.strength, t.src]));
+function loadRows(rows) { const h = rows.findIndex((r) => r[0] === 'trial'); if (h < 0) return status('⚠️ That file has no “trial” header row.'); trials = rows.slice(h + 1).filter((r) => typeof r[0] === 'number').map((r) => ({ n: r[0], run: String(r[1]), syr: r[2], scale: r[3], cam: r[4], res: r[5], method: r[6], strength: r[7], src: r[8] })); update(); status(`📂 ${trials.length} readings loaded.`); }
+$('upCsv').onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) readCSVFile(f, loadRows); };
+$('sampleBtn').onclick = () => fetchText('sample_bubble_log.csv').then((t) => { loadRows(parseCSV(t)); status('📊 Sample data loaded – DEMONSTRATION VALUES (3 repeats, 0–40 mL). Replace them with your own readings.'); }).catch(() => status('⚠️ sample_bubble_log.csv was not found next to this page.'));
+$('clrBtn').onclick = () => { if (trials.length && !confirm('Delete all readings on this page?')) return; trials = []; update(); };
+function setStep(n) { [1, 2, 3, 4].forEach((k) => $('s' + k).className = 'st ' + (k < n ? 'done' : k === n ? 'cur' : '')); }
+calUpdate(); update(); showZero();
+</script>
+</body>
+</html>
